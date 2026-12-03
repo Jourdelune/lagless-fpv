@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lagless-fpv"
+version = "0.1.0"
+description = "Real-time AI for FPV drones: cleans the analog video and predicts the present frame to hide link latency"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+dependencies = [
+  "torch>=2.1",
+  "numpy",
+  "opencv-python>=4.7",
+  "safetensors",
+  "huggingface_hub>=0.20",
+]
+
+[project.optional-dependencies]
+sticks = ["pygame>=2.1"]
+virtualcam = ["pyvirtualcam>=0.10"]
+all = ["pygame>=2.1", "pyvirtualcam>=0.10"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+lagless = "lagless.cli:main"
+
+[tool.setuptools]
+packages = ["lagless"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
