@@ -14,10 +14,11 @@ hiding link latency and freezes.
 
 ![demo](docs/demo.gif)
 
-*Left: what the pilot gets (noisy, ~90 ms late). Middle: LagLess. Right: the truth at that instant.
-176° fisheye, held-out flight never seen in training.*
+*Left: what the pilot gets (heavy analog noise, ~130-230 ms late). Middle: LagLess. Right: the truth at that instant.
+184° fisheye, held-out flight never seen in training.*
 
-**▶ [Watch the 30 s demo video](docs/demo.mp4)** (suburb fisheye · desert · snow, all held-out flights)
+**▶ [Watch the 36 s demo video](docs/demo.mp4)** (1920×480 native resolution · suburb fisheye, desert, snow · held-out
+flights through a bad simulated analog link) · [4K version](https://huggingface.co/Jour/lagless-fpv/resolve/main/docs/demo_4k.mp4)
 
 [Model on 🤗 Hugging Face](https://huggingface.co/Jour/lagless-fpv) · [How it works](docs/how-it-works.md) · [Hardware setups](docs/hardware.md)
 

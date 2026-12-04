@@ -269,6 +269,10 @@ def cmd_eval(a):
     e = LaglessEngine(load_model(a.weights, dev), dev, latency_ms=link.base * 1000 / 30, lens=meta['lens'], uptilt_deg=meta.get('uptilt', 25))
     psnr = lambda x, y: 10 * math.log10(255 ** 2 / max(((x.astype(float) - y.astype(float)) ** 2).mean(), 1e-6))
     res, newest, freeze, noisy = {'lagless': [], 'late (clean)': [], 'pilot (noisy+late)': []}, -1, 0, None
+    rec = None
+    if a.record:
+        from .outputs import Recorder, compose
+        rec = Recorder(a.record, 1920, 480, 30)
     n = min(len(frames), int(a.seconds * 30) + 10)
     for t in range(10, n):
         L = link.latency(t)
@@ -286,6 +290,11 @@ def cmd_eval(a):
         if out is not None:
             res['lagless'].append(psnr(out, frames[t])); res['late (clean)'].append(psnr(frames[newest], frames[t]))
             res['pilot (noisy+late)'].append(psnr(noisy, frames[t]))
+            if rec:
+                lat_ms = (t - newest) * 1000 / 30
+                rec.send(compose([noisy, out, frames[t]], [f'PILOT VIEW (noisy, {lat_ms:.0f} ms late)', 'LAGLESS (now)', 'TRUTH (now)']))
+    if rec:
+        rec.close()
     print(f'{a.name if not a.clip else a.clip}: lens {meta["lens"]}, link base latency {link.base * 1000 / 30:.0f} ms, {len(res["lagless"])} frames')
     for k, v in res.items():
         print(f'  PSNR {k:20s} {np.mean(v):6.2f} dB')
@@ -339,6 +348,7 @@ def main(argv=None):
     p.add_argument('--clip', default=None); p.add_argument('--name', default='suburb_fisheye')
     p.add_argument('--noise', type=float, default=0.35); p.add_argument('--seed', type=int, default=3)
     p.add_argument('--seconds', type=float, default=20); p.add_argument('--no-sticks', action='store_true')
+    p.add_argument('--record', default='', help='write the side-by-side video (exact 30 fps, offline) to this .mp4')
     p.add_argument('--weights', default=None); p.add_argument('--device', default='auto')
     p.set_defaults(fn=cmd_eval)
 
