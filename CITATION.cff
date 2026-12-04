@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use LagLess FPV, please cite it."
+title: "LagLess FPV: real-time denoising and latency compensation for drone video"
+authors:
+  - family-names: Jourdelune
+version: 0.1.0
+date-released: 2026-12-03
+license: Apache-2.0
+repository-code: "https://github.com/Jourdelune/lagless-fpv"
+url: "https://huggingface.co/Jour/lagless-fpv"

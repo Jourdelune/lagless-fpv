@@ -2,6 +2,12 @@
 
 # LagLess FPV
 
+[![tests](https://github.com/Jourdelune/lagless-fpv/actions/workflows/tests.yml/badge.svg)](https://github.com/Jourdelune/lagless-fpv/actions/workflows/tests.yml)
+[![model](https://img.shields.io/badge/%F0%9F%A4%97%20model-Jour%2Flagless--fpv-yellow)](https://huggingface.co/Jour/lagless-fpv)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![python](https://img.shields.io/badge/python-3.9%2B-informational)
+![speed](https://img.shields.io/badge/RTX%204070-70%20fps%20%40%20640%C3%97480-brightgreen)
+
 **See the present, not the past.**
 Real-time AI for FPV ground stations: it cleans a noisy analog feed *and* predicts the frame your camera is seeing **now**,
 hiding link latency and freezes.
@@ -10,6 +16,8 @@ hiding link latency and freezes.
 
 *Left: what the pilot gets (noisy, ~90 ms late). Middle: LagLess. Right: the truth at that instant.
 176° fisheye, held-out flight never seen in training.*
+
+**▶ [Watch the 30 s demo video](docs/demo.mp4)** (suburb fisheye · desert · snow, all held-out flights)
 
 [Model on 🤗 Hugging Face](https://huggingface.co/Jour/lagless-fpv) · [How it works](docs/how-it-works.md) · [Hardware setups](docs/hardware.md)
 
@@ -29,6 +37,25 @@ recorded-then-streamed links easily reach 100-500 ms, with jitter and freezes. Y
 - **survives freezes**: when the link drops for 33 ms ... seconds, the view keeps moving with your sticks instead of
   freezing, then re-syncs smoothly;
 - handles **any lens** from 90° rectilinear to ~180° fisheye, at **640×480, 60-70 fps on an RTX 4070** (0.4 GB VRAM).
+
+## How it works (30 s version)
+
+```mermaid
+flowchart LR
+    RX["📡 receiver / capture card<br/>noisy frame, L ms late"] --> T
+    ST["🎮 radio sticks<br/>(known up to now)"] --> P
+    subgraph LagLess ["LagLess (14 M params, ~15 ms on a 4070)"]
+        T["transformer on 40×30 tokens<br/>+ recurrent memory"] --> M["motion: align history,<br/>extrapolate to now<br/>(lens-aware 3D rotation + flow)"]
+        P["stick → camera-rotation MLP"] --> M
+        H[("clean history canvas<br/>stored at 2× resolution")] --> M
+        M --> F["fuse new frame<br/>(denoise) + refine"]
+        F --> H
+    end
+    F --> OUT["🖥️ present frame<br/>window · virtual cam · web"]
+```
+
+Pixels are **moved**, not redrawn: a clean high-resolution history of the flight is re-projected to where the camera is
+*now*, so the output stays sharp. Details in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Quick start (no drone needed)
 
